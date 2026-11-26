@@ -489,10 +489,10 @@ LM.forEach((l,i)=>{const n=l[0];TERMS[n]='lm:'+i;const m=n.match(/^(.+?) \((.+)\
 Object.assign(TERMS,{'ลัดบางกอก':'f:cut_bkk','ลัดเมืองนนท์':'f:cut_nonth','ลัดเกร็ดใหญ่':'f:cut_kretyai','ลัดเกร็ดน้อย':'f:cut_kretnoi','ลัดหลวง':'f:latluang','วัดอรุณฯ':TERMS['วัดแจ้ง'],'บางปะอิน':TERMS['พระราชวังบางปะอิน']});
 AREAS.forEach((a,i)=>{if(!TERMS[a[0]])TERMS[a[0]]='ar:'+i});
 delete TERMS['กรุงศรีอยุธยา'];['แสนแสบ','ผดุงกรุงเกษม','มหาสวัสดิ์','ภาษีเจริญ','ดำเนินสะดวก','เปรมประชากร','รังสิต'].forEach(n=>TERMS['คลอง'+n]=TERMS[n]);
-Object.assign(TERMS,{'ปากคลองบางกรวย':'pt:2','ปากคลองบ้านพร้าว':'pt:3','ปากคลองบางหลวงเชียงราก':'pt:4','วัดเขมาฯ':TERMS['วัดเขมาภิรตาราม'],'ปากคลองบางกอกน้อย':'pt:0','ปากคลองบางกอกใหญ่':'pt:1','กรุงธนบุรี':'rg:thonburi','ธนบุรี':'rg:thonburi','กรุงเทพฯ':'rg:bangkok'});delete TERMS['ปากน้ำ'];
+Object.assign(TERMS,{'คลองลัดสี่สาย':'f:cut_bkk+cut_nonth+cut_kretyai+cut_kretnoi','ปากคลองบางกรวย':'pt:2','ปากคลองบ้านพร้าว':'pt:3','ปากคลองบางหลวงเชียงราก':'pt:4','วัดเขมาฯ':TERMS['วัดเขมาภิรตาราม'],'ปากคลองบางกอกน้อย':'pt:0','ปากคลองบางกอกใหญ่':'pt:1','กรุงธนบุรี':'rg:thonburi','ธนบุรี':'rg:thonburi','กรุงเทพฯ':'rg:bangkok'});delete TERMS['ปากน้ำ'];
 const keys=Object.keys(TERMS).filter(k=>TERMS[k]).sort((a,b)=>b.length-a.length);
 /* per-chapter terms: the same words mean different places in different chapters */
-const TERMS_CH={lbkk:{'คุ้งเดิม':'f:bnoi_e+chakphra+bkkyai'},lnonth:{'คุ้งเดิม':'f:omnon'},lkretyai:{'คุ้งเดิม':'f:old_pathum'},lkretnoi:{'คุ้งเดิม':'f:loop_kret'},lpathum:{'สะพานข้ามคลองเปรมประชากร':'pt:5'}};
+const TERMS_CH={lbkk:{'คุ้งเดิม':'f:bnoi_e+chakphra+bkkyai'},lnonth:{'คุ้งเดิม':'f:omnon'},lkretyai:{'คุ้งเดิม':'f:old_pathum'},lkretnoi:{'คุ้งเดิม':'f:loop_kret'},lpathum:{'สะพานข้ามคลองเปรมประชากร':'pt:5'},lnow:{'บางกอกน้อย':'f:bnoi_e','ชักพระ':'f:chakphra','บางกอกใหญ่':'f:bkkyai','อ้อมนนท์':'f:omnon','บ้านพร้าว':'f:old_pathum','อ้อมเกร็ด':'f:loop_kret'}};
 const mkRX=ks=>new RegExp(ks.sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 const RX0=mkRX(keys);
 for(const c of cards){const TX=Object.assign({},TERMS,TERMS_CH[c.id.slice(2)]||{}),RX=TERMS_CH[c.id.slice(2)]?mkRX(Object.keys(TX).filter(k=>TX[k])):RX0;const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.when,.src,.cmp,h2,.reign,.hk,button')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
