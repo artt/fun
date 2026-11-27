@@ -131,7 +131,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
 #track .rg{position:absolute;top:24px;height:3px;background:var(--redsoft);opacity:.8}
 #track .ax{position:absolute;top:28px;font-size:11px;color:var(--ink2);transform:translateX(-50%);white-space:nowrap}
 #track .ax::before{content:"";position:absolute;left:50%;top:-9px;height:6px;border-left:1px solid var(--ink)}
-#evoseg,#evofill{position:absolute;top:17px;height:4px;display:none;pointer-events:none}#evoseg{background:repeating-linear-gradient(90deg,var(--on) 0 5px,transparent 5px 9px)}#evofill{background:var(--on)}#track.evo #evoseg,#track.evo #evofill{display:block}#track.evo .line{opacity:.35}
+#evoline{position:absolute;top:2px;width:3px;height:34px;margin-left:-1.5px;display:none;pointer-events:none;background:repeating-linear-gradient(180deg,color-mix(in srgb,var(--water) 35%,#3f6f7a 65%) 0 5px,transparent 5px 8px)}#track.evo #evoline{display:block}
 #handle{position:absolute;top:4px;width:2px;height:30px;margin-left:-1px;background:var(--red);pointer-events:none}
 #handle::after{content:"";position:absolute;left:-6px;top:-4px;border:7px solid transparent;border-top-color:var(--red)}
 /* story */
@@ -215,7 +215,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset
   <div class="row">
    <button id="prev" class="ib" type="button" aria-label="เหตุการณ์ก่อนหน้า" title="เหตุการณ์ก่อนหน้า"><svg viewBox="0 0 20 20"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
    <button id="play" class="ib" type="button" aria-label="เล่นเส้นเวลา" title="เล่น"><svg viewBox="0 0 20 20"><path class="pl" d="M7 4.5v11l9-5.5z"/><path class="pa" d="M6.5 4.5h2.5v11H6.5zM11 4.5h2.5v11H11z"/></svg></button>
-   <div id="track" role="slider" tabindex="0" aria-label="เส้นเวลา" aria-valuemin="0" aria-valuemax="100"><div class="pro"></div><div class="line"></div><div id="tks"></div><div id="evoseg"></div><div id="evofill"></div><div id="handle"></div></div>
+   <div id="track" role="slider" tabindex="0" aria-label="เส้นเวลา" aria-valuemin="0" aria-valuemax="100"><div class="pro"></div><div class="line"></div><div id="tks"></div><div id="evoline"></div><div id="handle"></div></div>
    <button id="next" class="ib" type="button" aria-label="เหตุการณ์ถัดไป" title="เหตุการณ์ถัดไป"><svg viewBox="0 0 20 20"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
    <button id="follow" type="button" aria-pressed="true" title="ให้แผนที่เลื่อนและซูมตามเรื่องที่กำลังอ่าน" aria-label="แผนที่ตามเรื่อง"><span class="sw"></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.2"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/><text x="12" y="15.6" text-anchor="middle">A</text></svg><span class="lb">แผนที่ตามเรื่อง</span></button>
   </div>
@@ -531,7 +531,7 @@ $('#track .pro').style.width=AX.sp*100+'%';
 const TKs=E.map((e,i)=>tks.querySelector(`.tk[data-i="${i}"]`));
 
 /* ---------- state ---------- */
-let evo=null,hov=null,year=E[0].y,tNow=0,fly=null,follow=true,target=null,view=null,active=-1,dirty=true,lastYear=null,lastUpp=null,playing=false;
+let evo=null,tStory=0,hov=null,year=E[0].y,tNow=0,fly=null,follow=true,target=null,view=null,active=-1,dirty=true,lastYear=null,lastUpp=null,playing=false;
 const story=$('#story');
 let anchors=[];
 const measure=()=>{const off=story.clientHeight*(innerWidth<=820?.04:.32);anchors=cards.map(c=>Math.max(0,c.offsetTop-off));for(let i=1;i<anchors.length;i++)if(anchors[i]<=anchors[i-1])anchors[i]=anchors[i-1]+1};
@@ -542,7 +542,7 @@ function fromScroll(){
  const s=story.scrollTop;let i=0;while(i<anchors.length-1&&s>=anchors[i+1])i++;
  let u=0;if(i<anchors.length-1)u=clamp((s-anchors[i])/(anchors[i+1]-anchors[i]));
  const t0=tOf(E[i].y),t1=i<E.length-1?tOf(E[i+1].y):t0;
- tNow=lerp(t0,t1,u);year=yOf(tNow);
+ tNow=tStory=lerp(t0,t1,u);year=yOf(tNow);
  const b0=fitView(B[E[i].b]),b1=fitView(B[(E[i+1]||E[i]).b]);target=lerpView(b0,b1,ss(.3,.85,u));
  const ai=u>.5&&i<E.length-1?i+1:i;
  if(ai!==active){active=ai;cards.forEach((c,k)=>c.classList.toggle('dim',k!==ai));TKs.forEach((k,j)=>k&&k.classList.toggle('on',j===ai))}
@@ -614,7 +614,7 @@ function render(){
   const Y=Math.round(yr);
   if(yr<1850){const Yh=Math.round(yr/100)*100;$('#yBE').textContent='ราว พ.ศ. '+thai(Yh);$('#yCE').textContent='ราว ค.ศ. '+Math.round((Yh-543)/100)*100;$('#era').textContent='ก่อนกรุงศรีอยุธยา'}
   else{$('#yBE').textContent='พ.ศ. '+thai(Y);$('#yCE').textContent='ค.ศ. '+(Y-543);$('#era').textContent=Y<1893?'ก่อนกรุงศรีอยุธยา':Y<2310?'สมัยอยุธยา':Y<2325?'สมัยธนบุรี':'สมัยรัตนโกสินทร์'}
-  $('#handle').style.left=(tNow*100)+'%';$('#track').setAttribute('aria-valuenow',Math.round(tNow*100));$('#track').setAttribute('aria-valuetext',$('#yBE').textContent);
+  $('#handle').style.left=((evo?tStory:tNow)*100)+'%';$('#track').setAttribute('aria-valuenow',Math.round(tNow*100));$('#track').setAttribute('aria-valuetext',$('#yBE').textContent);
  }
  lastYear=yr;lastUpp=upp;
 }
@@ -673,14 +673,14 @@ $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 function setPlay(v){playing=v;$('#play').classList.toggle('on',v);$('#play').setAttribute('aria-label',v?'หยุด':'เล่นเส้นเวลา');if(v){if(tNow>=.999)scrollToT(0)}}
 $('#play').onclick=()=>{if(evo){evoRun(!evo.run);return}setPlay(!playing)};
 /* ---------- "ดูต่อจากนี้": play the map forward from a chapter without moving the story ---------- */
-const EVO_MS=5000,evoSeg=$('#evoseg'),evoFill=$('#evofill'),EV_ICO='<path d="M4 5l6 5-6 5z"/><path d="M10 5l6 5-6 5z"/>',EV_STOP='<rect x="5" y="5" width="10" height="10" rx="1"/>';
-function setEvoT(t){tNow=t;year=yOf(t);evoFill.style.width=((t-evo.t0)*100)+'%';dirty=true}
+const EVO_MS=5000,evoLine=$('#evoline'),EV_ICO='<path d="M4 5l6 5-6 5z"/><path d="M10 5l6 5-6 5z"/>',EV_STOP='<rect x="5" y="5" width="10" height="10" rx="1"/>';
+function setEvoT(t){tNow=t;year=yOf(t);evoLine.style.left=(t*100)+'%';dirty=true}
 function evoRun(v){if(!evo)return;if(v&&evo.t>=evo.t1-1e-6){evo.t=evo.t0;setEvoT(evo.t)}evo.run=v;$('#play').classList.toggle('on',v);$('#play').setAttribute('aria-label',v?'หยุด':'เล่น')}
 function evoBtn(i,on){const b=document.querySelector(`.card .ev[data-i="${i}"]`);if(!b)return;b.classList.toggle('on',on);b.innerHTML=`<svg viewBox="0 0 20 20">${on?EV_STOP:EV_ICO}</svg>`;b.title=on?'กลับไปที่เรื่อง':'ดูต่อจากนี้'}
 function startEvo(i){setPlay(false);closePop();if(evo)exitEvo();
  story.scrollTo({top:anchors[i]+2,behavior:'auto'});fromScroll();
  const t0=tOf(E[i].y);evo={i,t0,t1:tOf(E[E.length-1].y),t:t0,run:false};
- track.classList.add('evo');evoSeg.style.left=evoFill.style.left=(t0*100)+'%';evoSeg.style.width=((evo.t1-t0)*100)+'%';evoBtn(i,true);
+ track.classList.add('evo');evoBtn(i,true);
  flyTo(B[E[i].b]);setFollow(true);target=fitView(B[E[i].b]);setEvoT(t0);evoRun(true)}
 function exitEvo(){if(!evo)return;const i=evo.i;evo=null;track.classList.remove('evo');evoBtn(i,false);$('#play').classList.remove('on');fromScroll()}
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('.ev');if(!b)return;const i=+b.dataset.i;if(evo&&evo.i===i)exitEvo();else startEvo(i)});
