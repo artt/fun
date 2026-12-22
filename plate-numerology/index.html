@@ -71,7 +71,7 @@ button,input,select{font:inherit;color:inherit}button{min-height:44px;cursor:poi
 <div id="sum"></div><p id="tell"></p><p id="auc" hidden></p>
 <div id="tabs" role="tablist" aria-label="ส่วนของป้ายที่ตำราใช้"></div>
 <div id="panel" role="tabpanel" tabindex="0"></div>
-<div id="act"><button id="save" class="dark">เก็บไว้เทียบ</button><span class="dim">เก็บอยู่ในเบราว์เซอร์นี้ และคิดผลใหม่ตามวันเกิดที่เลือก</span></div>
+<div id="act"><button id="save" class="dark">เก็บไว้เทียบ</button><button id="link" class="dark" hidden>คัดลอกลิงก์ผลนี้</button><span id="copied" role="status" hidden></span><span class="dim">เก็บอยู่ในเบราว์เซอร์นี้ และคิดผลใหม่ตามวันเกิดที่เลือก</span></div>
 <ul id="kept"></ul>
 </div></section>
 
@@ -243,7 +243,13 @@ const D=()=>DAYS.find(d=>d.k===day),chips=c=>[['b','เลี่ยง'],['g','�
 const mini=(p,u)=>`<span class="mp">${[p.lead,p.let,p.num].map((s,i)=>s?`<i class="${u[i]?'on':''}">${s}</i>`:'').join('')}</span>`;
 const put=p=>{$('lead').value=p.lead;$('let').value=p.let;$('num').value=p.num},read=()=>parse($('lead').value+$('let').value+$('num').value);
 try{const s=JSON.parse(localStorage.getItem('plate-checker')||'{}');if(DAYS.some(d=>d.k===s.day))day=s.day;const p=s.plate&&parse(s.plate);if(p)put(p);if(Array.isArray(s.kept))kept=s.kept.map(x=>parse(''+x)).filter(Boolean).map(show)}catch(e){}
+// shareable link: ?plate=8ขธ590&day=tue wins over what this browser remembers. Skipped when embedded in a frame.
+const own=window.self===window.top;
+if(own){const q=new URLSearchParams(location.search),p=parse(q.get('plate')||'');if(p)put(p);if(DAYS.some(d=>d.k===q.get('day')))day=q.get('day')}
+$('link').hidden=!own;
 cur=read()||parse('8ขธ590');
+const url=()=>{const u=new URL(location.href);u.searchParams.set('plate',show(cur).replace(' ',''));u.searchParams.set('day',day);return u.href};
+const sync=()=>{if(own)try{history.replaceState(null,'',url())}catch(e){}};
 const store=()=>{try{localStorage.setItem('plate-checker',JSON.stringify({day,kept,plate:show(cur)}))}catch(e){}};
 $('days').insertAdjacentHTML('beforeend',DAYS.map(d=>`<button type="button" id="d-${d.k}" data-k="${d.k}">${d.n.replace('วัน','')}</button>`).join(''));
 $('vals').textContent=Object.entries(VAL).map(([k,s])=>k+' = '+[...s].join(' ')).join(', ');
@@ -277,7 +283,7 @@ function draw(){
  function lucky(){return row('เลขเสริมดวง','ไม่นับเป็นข้อ',ref,['ไทยรัฐ','Wongnai','Autospinn'].map((s,j)=>{const k=[...new Set(cur.num)].filter(x=>d.l[j].includes(x));return s+': '+(k.length?k.join(' '):'ไม่มี')}).join(', '))}
  if(tab===0)h+=row('อักษรที่ควรเลี่ยง','คนเกิด'+d.n,ref,letters(x=>x==='กาลกิณี'))+row('อักษรที่เสริมดวง','เดช ศรี มูละ',ref,letters(x=>['เดช','ศรี','มูละ'].includes(x)));
  $('panel').innerHTML=h;
- keptDraw();store();clearTimeout(t);t=setTimeout(finder,120);
+ keptDraw();store();sync();clearTimeout(t);t=setTimeout(finder,120);
 }
 const pick=i=>{tab=(i+4)%4;draw();$('tab-'+tab).focus({preventScroll:true})},go=()=>$('result').scrollIntoView();
 for(const i of['lead','let','num'])$(i).addEventListener('input',e=>{const v=e.target.value,p=/[ก-ฮ]/.test(v)&&/[\d๐-๙]/.test(v)&&parse(v);if(p)put(p);
@@ -289,6 +295,7 @@ $('tabs').addEventListener('keydown',e=>{const m={ArrowRight:tab+1,ArrowLeft:tab
 ['must','sumf','kind'].forEach(i=>$(i).addEventListener('input',()=>{lim=60;finder()}));
 $('more').addEventListener('click',()=>{lim+=120;finder()});
 $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b){put({...cur,num:b.dataset.n});draw();go()}});
+$('link').addEventListener('click',async()=>{let m='คัดลอกแล้ว';try{await navigator.clipboard.writeText(url())}catch(e){m='คัดลอกไม่ได้ คัดลอกจากแถบที่อยู่แทนได้เลย'}$('copied').hidden=false;$('copied').textContent=m;setTimeout(()=>$('copied').hidden=true,3000)});
 $('save').addEventListener('click',()=>{const s=show(cur);if(!kept.includes(s))kept.push(s);keptDraw();store()});
 $('kept').addEventListener('click',e=>{const x=e.target.dataset;if(x.i){kept.splice(+x.i,1);keptDraw();store()}else if(x.p){put(parse(x.p));draw();go()}});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({day,part:tab,kept,plate:show(cur),must:$('must').value,sum:$('sumf').value,kind:$('kind').value}));
