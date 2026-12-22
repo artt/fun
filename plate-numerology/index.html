@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เช็กทะเบียนรถมงคล</title>
+<meta name="claude:search" content="เครื่องมือเช็กเลขทะเบียนรถมงคลตามหลายตำรา ใส่เลขหน้า ตัวอักษร และเลขทะเบียน แล้วเลือกวันเกิดเจ้าของรถ ผลแบ่งตามส่วนของป้ายที่แต่ละตำราใช้ พร้อมตัวค้นหาเลขที่เข้ากับหมวดอักษรนั้น หน้าตาเป็นป้ายทะเบียนใหญ่บนพื้นสีประจำวัน Thai lucky licence plate checker.">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Bai+Jamjuree:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141316);--ink:light-dark(#17151a,#f3f1f5);--dim:light-dark(#5d5966,#b0abb9);--line:light-dark(#d9d6de,#3a3740);--soft:light-dark(#f3f1f5,#201e24);
+--g:light-dark(#0b6b57,#5fd3b5);--m:light-dark(#8a5a00,#f0bd5a);--b:light-dark(#b3192b,#ff8b93);--n:light-dark(#6a6672,#9b96a5);--au:light-dark(#6427ad,#d3b5ff);--day:#c8202f;--dayink:#fff;--disp:"Bai Jamjuree",Anuphan,"Noto Sans Thai",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--disp);line-height:1.3;margin:0}h1{font-size:clamp(30px,5vw,42px)}h2{font-size:clamp(25px,3.6vw,34px)}h3{font-size:17px;margin:0}
+p{margin:0;max-width:66ch}a{color:inherit}
+.w{max-width:1000px;margin:auto}.band{padding:clamp(28px,4vw,48px) max(4vw,16px)}.soft{background:var(--soft)}.dim{color:var(--dim)}
+button,input,select{font:inherit;color:inherit}button{min-height:44px;cursor:pointer;border-radius:8px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none!important}
+.g{color:var(--g)}.m{color:var(--m)}.b{color:var(--b)}.n{color:var(--n)}.v{font-weight:700;white-space:nowrap}
+.dark{border:0;background:var(--ink);color:var(--bg);padding:8px 18px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#hero{background:var(--day);color:var(--dayink);transition:background .25s}#hero :focus-visible{outline-color:var(--dayink)}
+#plate{width:min(100%,600px);margin:20px auto 0;background:#fdfdfb;color:#111;border-radius:16px;padding:11px;box-shadow:0 7px 0 #0003}
+#plate>div{border:4px solid #111;border-radius:9px;padding:10px 12px 8px}
+#parts{display:grid;grid-template-columns:1fr 2.1fr 3.1fr;gap:10px}
+#parts label{text-align:center;font-size:14px;font-weight:600;line-height:1.4;color:#444}
+#parts input{display:block;width:100%;border:0;border-bottom:3px dashed #aaa;background:none;text-align:center;font:700 clamp(38px,10.5vw,74px)/1.35 "Bai Jamjuree","Noto Sans Thai",sans-serif;color:#111;padding:0;border-radius:0}
+#parts input:focus{outline:0;border-bottom:3px solid #111;background:#00000010}#parts input::placeholder{color:#ccc}
+#plate small{display:block;text-align:center;font:600 18px/1.5 "Bai Jamjuree","Noto Sans Thai",sans-serif;padding-top:4px}
+#msg{text-align:center;margin:14px auto 0;font-weight:600}
+#days{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 0;border:0;padding:0}
+#days legend{margin:auto;padding:0 0 8px;font-weight:600}
+#days button{border:2px solid var(--dayink);background:none;padding:6px 13px;font-weight:600}
+#days button[aria-pressed=true]{background:var(--dayink);color:var(--day)}
+</style>
+<header id="hero" class="band"><div class="w">
+<h1>ทะเบียนนี้มงคลไหม</h1>
+<div id="plate"><div><div id="parts">
+<label for="lead">เลขหน้า<input id="lead" value="8" inputmode="numeric" autocomplete="off" placeholder="–"></label>
+<label for="let">ตัวอักษร<input id="let" value="ขธ" autocomplete="off" spellcheck="false" placeholder="กข"></label>
+<label for="num">เลขทะเบียน<input id="num" value="590" inputmode="numeric" autocomplete="off" placeholder="1234"></label>
+</div><small>กรุงเทพมหานคร</small></div></div>
+<p id="msg" role="status" hidden></p>
+<fieldset id="days"><legend>เจ้าของรถเกิดวัน</legend></fieldset>
+</div></header>
+
+<style>
+#sum{display:flex;flex-wrap:wrap;gap:4px 26px;margin:12px 0 6px;font-weight:600}#sum b{font:700 38px/1.2 var(--disp);margin-right:6px}
+#auc,.aut{color:var(--au);font-weight:600}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+#tabs button{border:2px solid var(--line);background:var(--bg);text-align:left;padding:12px;display:flex;flex-direction:column;gap:8px;line-height:1.35;font-weight:600}
+#tabs button>span:last-child{margin-top:auto;display:flex;flex-wrap:wrap;gap:0 10px;font-size:15px}
+#tabs button[aria-selected=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);background:var(--soft)}
+@media(max-width:680px){#tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mp{display:inline-flex;gap:3px;background:#fdfdfb;border:2px solid #111;border-radius:6px;padding:3px;align-self:flex-start;max-width:100%;font:700 17px/1.45 "Bai Jamjuree","Noto Sans Thai",sans-serif}
+.mp i{font-style:normal;padding:0 5px;border-radius:3px;color:#b9b6bd}.mp i.on{background:#111;color:#fff}
+#panel{padding-top:20px}#why{font-weight:500;margin-bottom:8px}#work{font:600 18px/1.5 var(--disp);margin-bottom:8px}
+#panel h3{margin:20px 0 6px}
+.ck{display:grid;grid-template-columns:minmax(0,15em) 5.4em minmax(0,1fr);gap:2px 16px;padding:11px 0;border-top:1px solid var(--line)}
+.ck small{display:block;font-size:14px;color:var(--dim)}
+@media(max-width:640px){.ck{grid-template-columns:minmax(0,1fr) auto}.ck>:last-child{grid-column:1/-1}}
+#act{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-top:20px}
+#kept{list-style:none;padding:0;margin:14px 0 0}#kept li{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:5px 0}
+#kept .p{border:0;background:none;font:700 21px var(--disp);text-align:left;padding:0;min-width:7.5em}#kept .x{margin-left:auto;border:1px solid var(--line);background:none;padding:4px 12px}
+</style>
+<main>
+<section class="band" id="result"><div class="w">
+<h2 id="head">ผลการเช็ก</h2>
+<div id="sum"></div><p id="tell"></p><p id="auc" hidden></p>
+<div id="tabs" role="tablist" aria-label="ส่วนของป้ายที่ตำราใช้"></div>
+<div id="panel" role="tabpanel" tabindex="0"></div>
+<div id="act"><button id="save" class="dark">เก็บไว้เทียบ</button><span class="dim">เก็บอยู่ในเบราว์เซอร์นี้ และคิดผลใหม่ตามวันเกิดที่เลือก</span></div>
+<ul id="kept"></ul>
+</div></section>
+
+<style>
+#fh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:10px}#fh .mp{font-size:22px;align-self:center}
+#fnote{margin-top:12px;padding:12px 14px;background:var(--bg);border-radius:8px;max-width:none}
+#find{display:grid;grid-template-columns:repeat(3,minmax(0,12em));gap:12px;margin:20px 0 8px}#find label{font-weight:600}
+#find input,#find select{display:block;width:100%;font-size:16px;min-height:44px;border:2px solid var(--ink);background:var(--bg);border-radius:8px;padding:6px 10px;font-weight:400}
+@media(max-width:560px){#find{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#fmsg{margin-top:18px;font-weight:600}
+#res{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+#res h3{grid-column:1/-1;margin:16px 0 0}#res h3 span{font-weight:400;color:var(--dim)}
+#res button{border:1px solid var(--line);background:var(--bg);font:700 21px/1.2 var(--disp);padding:8px 4px}
+#res button.au{background:light-dark(#efe3ff,#3a2a55);border-color:light-dark(#8a55cf,#a77be6)}#res button.now{box-shadow:0 0 0 3px var(--ink)}
+.key{display:inline-block;width:1em;height:1em;border-radius:3px;vertical-align:-2px;background:light-dark(#efe3ff,#3a2a55);border:1px solid light-dark(#8a55cf,#a77be6)}
+#more{margin-top:16px}
+</style>
+<section class="band soft"><div class="w">
+<div id="fh"><h2>หาเลขที่เข้ากับ</h2><span id="fp"></span></div>
+<p>ลองเลข 1–9999 ทุกตัวต่อท้ายหมวดนี้ แล้วเช็กครบทุกข้อเหมือนผลด้านบน กดเลขไหนก็จะได้ผลตรงกัน ถ้าเปลี่ยนเลขหน้า ตัวอักษร หรือวันเกิด รายการจะเปลี่ยนตาม</p>
+<p id="fnote" role="status"></p>
+<div id="find">
+<label for="must">รูปแบบเลข<input id="must" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="9" placeholder="*0 หรือ 5??3" aria-describedby="hint"></label>
+<label for="sumf">ผลรวมเลขทะเบียน<input id="sumf" inputmode="numeric" maxlength="2" placeholder="เช่น 24"></label>
+<label for="kind">เลขประมูล<select id="kind"><option value="all">รวมด้วย</option><option value="no">ไม่เอา</option><option value="only">เอาเฉพาะเลขประมูล</option></select></label></div>
+<p class="dim" id="hint">59 คือมี 59 ตรงไหนก็ได้ · *0 คือลงท้ายด้วย 0 · 5??3 คือเลขสี่ตัว ขึ้นต้น 5 ลงท้าย 3</p>
+<p class="dim"><span class="key"></span> เลขประมูล เป็นเลขสวย 301 หมายเลขที่ขอใหม่ได้จากการประมูลเท่านั้น</p>
+<p id="fmsg" role="status"></p>
+<div id="res"></div><button id="more" class="dark">ดูเพิ่ม</button>
+</div></section>
+
+<style>
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{padding:12px 0;font-weight:600;cursor:pointer;min-height:44px}
+details ul{margin:0 0 18px;padding-left:20px;max-width:72ch}details li{margin-bottom:8px}#src{columns:2 280px;max-width:none}#src li{margin-bottom:4px}
+</style>
+<section class="band"><div class="w">
+<details><summary>ให้ผลอย่างไรเมื่อแหล่งข้อมูลไม่ตรงกัน</summary><ul>
+<li>เว็บที่ให้ผลตรงกันตั้งแต่ 95% ขึ้นไปนับเป็นตำราเดียว เลขที่มีบางเว็บไม่ได้ระบุ ใช้ผลของเว็บที่ระบุ</li>
+<li>ผลรวม 20 ของ Autospinn + KTC ให้เป็นเลี่ยง เพราะ Autospinn ว่าไม่ดี ส่วน KTC ใส่ไว้ทั้งกลุ่มปานกลางและไม่ดี</li>
+<li>คู่เลข 35, 53, 36, 63 อยู่ทั้งในรายการเลขดีและรายการรอยขีดข่วน จึงให้เป็นกลาง ๆ</li>
+<li>ข้อห้ามตามวันเกิดและเลขคู่ดูเฉพาะเลขทะเบียน ไม่นับเลขหน้า และเลขคู่อ่านจากตัวเลขที่อยู่ติดกัน เว็บต้นทางไม่ได้ระบุไว้ชัดเจน</li>
+<li>ไม่ได้ใช้อักษรห้ามของ Wongnai เพราะน่าจะสลับวันกัน</li>
+<li>ค่าตัวอักษรใช้ค่าที่เว็บส่วนใหญ่ตรงกัน: <span id="vals"></span></li>
+</ul></details>
+<details><summary>แหล่งข้อมูล</summary><ul id="src"></ul></details>
+<p class="dim" style="margin-top:16px">ข้อมูลมาจากบทความบนเว็บ ไม่ใช่คัมภีร์ต้นฉบับ เป็นความเชื่อส่วนบุคคล ไม่ใช่หลักฐานเรื่องความปลอดภัยหรือโชคลาภ</p>
+</div></section>
+</main>
+
+<script>
+/*LOGIC*/
+const DAYS=[
+{k:'sun',n:'วันอาทิตย์',c:'#c8202f',i:'#fff',p:1,x:3,end:[6],l:['1579','189','19']},
+{k:'mon',n:'วันจันทร์',c:'#ffd23c',i:'#1b1600',p:2,x:5,end:[1],l:['02468','2467','26']},
+{k:'tue',n:'วันอังคาร',c:'#f58fb6',i:'#2a0413',p:3,x:1,end:[3],l:['356','3589','31']},
+{k:'wed',n:'วันพุธกลางวัน',c:'#1d7a45',i:'#fff',p:4,x:8,end:[3],l:['5678','2458','42']},
+{k:'wen',n:'วันพุธกลางคืน',c:'#3b3b42',i:'#fff',p:8,x:4,end:[3,5],l:['678','1789','87']},
+{k:'thu',n:'วันพฤหัสบดี',c:'#f58220',i:'#241000',p:5,x:0,end:[],l:['2468','1459','54']},
+{k:'fri',n:'วันศุกร์',c:'#1d6fc4',i:'#fff',p:6,x:7,end:[8],l:['13579','3569','65']},
+{k:'sat',n:'วันเสาร์',c:'#6a3a9c',i:'#fff',p:7,x:6,end:[4],l:['1579','3789','73']}];
+const WHEEL=[1,2,3,4,7,5,8,6],ROLE=['บริวาร','อายุ','เดช','ศรี','มูละ','อุตสาหะ','มนตรี','กาลกิณี'];
+const LET={1:'อ',2:'กขฃคฅฆง',3:'จฉชซฌญ',4:'ฎฏฐฑฒณ',5:'บปผฝพฟภม',6:'ศษสหฬฮ',7:'ดตถทธน',8:'ยรลว'};
+const VAL={1:'กดถทภ',2:'ขบปงช',3:'ตฑฒฆ',4:'คธรญษ',5:'ฉณฌนมหฮฎฬ',6:'จลวอ',7:'ซศส',8:'ยผฝพฟ',9:'ฏฐ'};
+const V={};for(const k in VAL)for(const c of VAL[k])V[c]=+k;
+const S=s=>new Set(s.split(' '));
+const kala=d=>WHEEL[(WHEEL.indexOf(d.p)+7)%8];
+const planet=c=>+Object.keys(LET).find(k=>LET[k].includes(c));
+const role=(d,c)=>ROLE[(WHEEL.indexOf(planet(c))-WHEEL.indexOf(d.p)+8)%8];
+const BAD=[['ใจร้อน','03 30 10 01 12 21 33 07 70 13 31 37 73 38 83'],['อุบัติเหตุ','13 31 37 73 38 83 33'],['ซ่อมบ่อย','01 10 02 20 03 30 13 31 33 06 60 67 76'],['ระบบไฟเสีย','11 19 91'],['รอยขีดข่วน','35 53 36 63 39 93 17 71 77 76 67']].map(a=>[a[0],S(a[1])]);
+const GOOD=[['แคล้วคลาด','15 51 55 49 94 95 59 99'],['เมตตามหานิยม','22 23 32 24 42 26 62 29 92 36 63'],['อำนาจบารมี','15 51 35 53 45 54 89 98 99'],['การเงิน','24 42 36 63 66 28 82']].map(a=>[a[0],S(a[1])]);
+const WG=S('24 42 46 64 78 87 89 15 51 45 54 59 23 32 36 63 35 53 39 93'),WB=S('13 31 37 73 35 53 00 03 30 07 70');
+const ONE={1:['m','เข้าสังคมเก่งแต่มีโลกส่วนตัว'],2:['g','มั่งมี สุขสบาย'],3:['b','มีอุปสรรค เฉี่ยวชนบ่อย'],4:['g','มีชื่อเสียง'],5:['g','ธุรกิจดี ขับขี่ปลอดภัย'],6:['g','มีผู้อุปถัมภ์ พ้นภัย'],7:['b','เสียเงินง่าย ระวังอุบัติเหตุ'],8:['g','รุ่งเรือง ค้าขายดี'],9:['g','แคล้วคลาดปลอดภัย']};
+const Q1={1:['g','ผู้นำ มีบารมี'],2:['g','มีเสน่ห์ อ่อนไหว'],3:['m','มีอำนาจแต่ใจร้อน'],4:['g','มีชื่อเสียง พูดจาน่าเชื่อถือ'],5:['g','น่านับถือ มีปัญญา'],6:['g','มีคนอุปถัมภ์ การเงินดี'],7:['m','อดทน แต่ต้องระวังการเดินทาง'],8:['m','ธุรกิจสำเร็จแต่ใจร้อน'],9:['g','ก้าวหน้า แคล้วคลาด']};
+const QG=[['ปลอดภัย','15 49 51 55 59 94 95 99 35 53'],['เสน่ห์เมตตา','22 23 24 26 29 32 36 42 62 63 92'],['มั่งคั่ง','24 28 36 42 63 66 82'],['บารมี','15 35 45 51 53 54 89 98 99']].map(a=>[a[0],S(a[1])]);
+const QB=[['ดูดีแต่เสียบ่อย','11 19 91'],['ซ่อมบ่อย','10 20 30 13 31 33 60 67 76'],['อุบัติเหตุ','13 31 33 37 38 73 83'],['รอยขีดข่วน','17 35 36 39 53 63 67 71 76 77 93'],['ใจร้อน','10 12 13 21 30 31 33 37 38 70 73 83']].map(a=>[a[0],S(a[1])]);
+const KP=S('15 51 24 42 36 63 78 87 89 98');
+const T=(g,m,b)=>({g:S(g),m:S(m),b:S(b)});
+const TAB={
+A:T('4 5 6 9 14 15 19 23 24 32 36 40 41 42 44 45 46 50 51 54','8 10 13 16 18 22 25 26 28 31 35 38 39 47 49 52 53','3 7 11 12 17 20 21 27 29 30 33 34 37 43 48'),
+K:T('2 4 5 6 9 14 15 19 23 24 32 36 40 41 42 44 45 46 50 51 54 55 56 59','8 10 13 16 18 20 22 25 26 28 31 35 38 39 47 49 52 53','3 7 11 12 17 21 27 29 30 33 34 37 43 48'),
+W:T('2 4 5 6 9 14 15 19 20 23 24 32 36 40 41 42 44 45 46 50 51 54 55 56 59 63 16 18 25 26 28 29 34 35 43 47 52 53 60','',''),
+T:T('2 4 5 6 9 14 15 19 23 24 36 41 42 45 46 50 51 54 55 56 59 63 64 65 20 32 40 44 69 79','','')};
+TAB.B=T('2 4 5 6 9 14 15 19 23 24 32 36 40 41 42 44 45 46 50 51 54 55 56 59 63 64 65 69 79 10 16 18 20 25 26 28 29 34 35 38 39 47 49 52 53 60 72 74 75 78','','');
+const B2=S('10 16 18 20 25 26 28 29 34 35 38 39 47 49 52 53 60 72 74 75 78');
+const GIST='|ผู้นำ มั่นใจในตัวเอง|มีความคิดสร้างสรรค์ ใจดี อ่อนไหว|กล้าหาญ ชอบแข่งขัน|ฉลาด เข้าสังคมเก่ง|มีปัญญาและคุณธรรม|มีเสน่ห์ รักศิลปะ|อดทน จริงจัง|ใจกว้างแต่เจ้าเล่ห์|มีสิ่งคุ้มครอง โชคดี|มั่นใจ กล้าเสี่ยง|นอกอ่อน ในแข็ง|สองบุคลิก กล้าคิด|ต้องรอบคอบ มีลาภลอย|มีอำนาจ สำเร็จ ติดต่อต่างประเทศดี|มีความสุข การเงินดี มีคนหนุน|สำเร็จเร็วแต่มีศัตรู|ฉลาด ฝ่าอุปสรรคได้|เปลี่ยนแปลงบ่อย งานต่างถิ่น|สำเร็จ รุ่งเรือง|สร้างสรรค์ มีคนหนุน ฝันใหญ่|มีเสน่ห์ เข้มแข็งอยู่ข้างใน|อ่อนไหว ช่างฝัน|มีเสน่ห์ คนรัก ใฝ่รู้|มีความสุข ดีรอบด้าน|สำเร็จหลังฝ่าฟัน|รสนิยมดี มีฐานะ|มุ่งมั่น เป็นระเบียบ|สร้างสรรค์ กล้าได้กล้าเสีย|มีศรัทธา มีคนช่วยเหลือ|ขึ้นเร็ว ต้องตัดสินใจรอบคอบ|ลำบากก่อน สบายทีหลัง|มีเสน่ห์ ใฝ่รู้ ระวังสิ่งยั่วใจ|กล้า สร้างตัวเอง|ฉลาดและกล้า|มีอำนาจ คนนับถือ|รักดี สำเร็จ มั่งคั่ง||กล้า ไว หาเงินเก่ง|ทะเยอทะยาน ขยัน|ฉลาด เก่งธุรกิจ|มีอำนาจ สำเร็จ มีคนต่างแดนหนุน|มีความสุข มีเสน่ห์ มีคนหนุน|ฉลาดแต่คิดมาก|พูดเก่ง โชคดี ผู้ใหญ่หนุน|มั่นคง มีสิ่งคุ้มครอง|เพื่อนดี สำเร็จ|พากเพียร ต้องระวังตัว|ถูกชักจูงง่าย|ฉลาด ฝ่าอุปสรรคได้|มีคุณธรรมและความสามารถ|มีพรสวรรค์ สำเร็จ|ผู้หญิงหนุน มีขึ้นมีลง|มีเรื่องดี แต่ระวังคนหลอก|ผู้ใหญ่เมตตา สำเร็จ|มั่นคง สุขสบาย|มั่งคั่ง สำเร็จ|ใจดีแต่ดื้อ|เชื่อมั่นสูง|สำเร็จ แคล้วคลาด|มั่งมี หรูหรา|อารมณ์แปรปรวน|มีเสน่ห์ ระวังตามใจตัวเอง|รักดี สำเร็จ คนนิยม'.split('|');
+TAB.M=T('15 24 36 42 45 51 54 56 59 63 65 95 23 35 40 41 44 46 50 52 53 55 62 64','10 11 12 16 18 22 25 26 28 39','13 31 33 37 38 73 83');
+const M2=S('23 35 40 41 44 46 50 52 53 55 62 64');
+const tqm=n=>{if(n<10)return Q1[n];const f=l=>l.filter(a=>a[1].has(''+n)).map(a=>a[0]),g=f(QG),b=f(QB);return[g.length&&b.length?'m':b.length?'b':g.length?'g':'n',[g.length&&'ดีด้าน'+g.join(' '),b.length&&'ระวังเรื่อง'+b.join(' ')].filter(Boolean).join(' แต่')||'ไม่ได้ระบุ']};
+const W2=S('16 18 25 26 28 29 34 35 43 47 52 53 60'),T2=S('20 32 40 44 69 79');
+// merged families: sites whose tables agree on 95%+ of the totals they both grade
+const MERGE={AK:['A','K'],BWT:['B','W','T']};
+const tier=(t,n)=>MERGE[t]?['b','g','m'].find(k=>MERGE[t].some(x=>tier(x,n)===k))||'n':t==='Q'?tqm(n)[0]:['g','m','b'].find(k=>TAB[t][k].has(''+n))||'n';
+const WSG=S('14 41 15 51 24 42 36 63 45 54 56 65 59 95'),WSB=S('13 31 37'),NUM=S('9 14 15 24 36 45 51 55 59');
+const add=s=>[...s].reduce((a,c)=>a+ +c,0),red=n=>{while(n>9)n=add(''+n);return n};
+function parse(raw){
+ const s=raw.replace(/[๐-๙]/g,c=>c.charCodeAt(0)-0xE50).replace(/[\s\-.]/g,'');
+ const m=s.match(/^(\d?)([ก-ฮ]{1,3})(\d{1,4})$/)||(/^\d{1,4}$/.test(s)?[s,'','',s]:null);
+ if(!m||[...m[2]].some(c=>!V[c])||!+m[3])return null;
+ return{lead:m[1],let:m[2],num:m[3]};
+}
+const show=p=>(p.lead+p.let+' '+p.num).trim();
+function check(p,d){
+ const o=[],{lead,num}=p,L=[...p.let],D=[...num],all=lead+num,push=(f,n,s,v,t)=>o.push({f,n,s,v,t}),uq=a=>[...new Set(a)];
+ const k=kala(d),bl=uq(L.filter(c=>planet(c)===k)),up=L.filter(c=>['เดช','ศรี','มูละ'].includes(role(d,c)));
+ push(0,'ตัวอักษรตามทักษา','Sanook, ไทยรัฐ, เดลินิวส์',!L.length?'n':bl.length?'b':up.length?'g':'m',!L.length?'ยังไม่ได้ใส่ตัวอักษร':uq(L).map(c=>c+' เป็น'+role(d,c)).join(', ')+(bl.length?' ควรเลี่ยงสำหรับคนเกิด'+d.n:up.length?' ไม่มีอักษรกาลกิณี':' ไม่ใช่อักษรต้องห้าม แต่ไม่มีตัวที่เป็นเดช ศรี หรือมูละ'));
+ const dig=(name,src,bad,end)=>{const h=uq(D.filter(c=>bad.includes(+c))),e=end.includes(+D.at(-1));
+  push(0,name,src,h.length||e?'b':'g',h.length?'มีเลข '+h.join(' และ ')+(e?' และลงท้ายด้วย '+D.at(-1):''):e?'ลงท้ายด้วย '+D.at(-1)+' ซึ่งห้ามใช้เป็นเลขท้าย':'ไม่มีเลข '+bad.join(' หรือ '))};
+ dig('เลขกาลกิณี','Sanook, Wongnai',[k],[]);
+ dig('เลขห้ามชุดยาว','ไทยรัฐ',[k,d.x].filter(Boolean),d.end);
+ const pr=D.slice(1).map((c,i)=>D[i]+c),tag=(list,q)=>list.filter(a=>a[1].has(q)).map(a=>a[0]),none='เลขตัวเดียวไม่มีเลขคู่';
+ const R=pr.map(q=>({q,g:tag(GOOD,q),b:tag(BAD,q)}));
+ push(1,'เลขคู่ชุดที่ใช้กันมาก','Autospinn, Sanook, KTC',!pr.length?'n':R.some(r=>r.b.length&&!r.g.length)?'b':R.some(r=>r.b.length)?'m':R.some(r=>r.g.length)?'g':'n',
+  !pr.length?none:R.map(r=>r.q+': '+([r.g.length&&'ดีด้าน'+r.g.join(' '),r.b.length&&'ระวังเรื่อง'+r.b.join(' ')].filter(Boolean).join(' แต่')||'ไม่ได้ระบุ')).join(', '));
+ const wb=pr.filter(q=>WB.has(q)),wg=pr.filter(q=>WG.has(q)),wx=wb.filter(q=>!WG.has(q)),why=[];
+ if(wb.length)why.push('คู่ที่ควรเลี่ยง '+wb.join(' '));if(wg.length)why.push('คู่ดี '+wg.join(' '));
+ const e13=D.length>1&&+D[0]+ +D.at(-1)===13,e11=D.length>1&&D[0]==='1'&&D.at(-1)==='1';
+ if(e13)why.push('ตัวแรกบวกตัวท้ายได้ 13');if(e11)why.push('มีเลข 1 ทั้งหัวและท้าย');
+ push(1,'เลขคู่และเลขหัวท้าย','Wongnai',wx.length||e13||e11?'b':wb.length?'m':wg.length?'g':'n',!pr.length?none:why.join(', ')||'ไม่มีคู่ที่ระบุไว้');
+ const kp=pr.filter(q=>KP.has(q));push(1,'เลขคู่เสริมดวง','K Motors',kp.length?'g':'n',!pr.length?none:kp.length?'มีคู่ดี '+kp.join(' '):'ไม่มีคู่ดีที่ระบุไว้');
+ const u=add(num),un=add(all),n=un+L.reduce((a,c)=>a+V[c],0),NL=!L.length,eq=[...num].join(' + ')+(D.length>1?' = '+u:'');
+ const WORD={A:{g:'ดีมาก',m:'ปานกลาง',b:'ไม่ดี'},K:{g:'ดีมาก',m:'ปานกลาง',b:'ไม่ดี'},M:{m:'ปานกลาง',b:'ควรเลี่ยง'}},TWO={W:W2,T:T2,B:B2,M:M2};
+ const w=(t,x)=>{const v=tier(t,x);return v==='n'?'ไม่ได้ให้ระดับ':TWO[t]?.has(''+x)?'ดี':WORD[t]?.[v]||'ดีมาก'};
+ const bt=x=>w('B',x)+(GIST[x]?' ('+GIST[x]+')':'');
+ push(2,'Bentabien','บวกแล้วอ่านผลรวมเลย',tier('B',u),eq+' '+bt(u));
+ push(2,'K Motors','บวกแล้วอ่านผลรวมเลย',tier('M',u),eq+' '+w('M',u));
+ push(2,'Autospinn 2026','เทียบกับรายการเลขดี',NUM.has(''+u)?'g':'n',eq+(NUM.has(''+u)?' อยู่ในรายการเลขดี':' ไม่อยู่ในรายการเลขดี'));
+ const qa=tqm(un);push(3,'TQM','บวกเลขหน้าหมวดด้วย',qa[0],(lead?lead+' + ':'')+eq.split(' = ')[0]+(all.length>1?' = '+un:'')+' '+qa[1]+(lead?'':' (ทะเบียนนี้ไม่มีเลขหน้าหมวด)'));
+ const r1=red(u),r2=red(un),q1=Q1[r2],st=(a,b)=>a===b?''+a:a+' → '+b;
+ push(4,'Autospinn 2020','เฉพาะเลขหลัก',ONE[r1][0],st(u,r1)+' '+ONE[r1][1]);
+ push(4,'TQM','บวกเลขหน้าหมวดด้วย',q1[0],st(un,r2)+' '+q1[1]);
+ const need='ต้องใส่ตัวอักษรก่อน',tt=(t,nm,x)=>push(5,nm,'ตัวอักษร + เลขทุกตัว',NL?'n':tier(t,n),NL?need:'รวม '+n+' '+(x||w(t,n)));
+ const SITE={A:'Autospinn',K:'KTC',B:'Bentabien',W:'Webtabien',T:'Thetabienrod'};
+ const mix=t=>{const a=MERGE[t].filter(x=>tier(x,n)!=='n').map(x=>[x,t==='AK'&&x==='K'&&n===20?'ทั้งปานกลางและไม่ดี':w(x,n)]),gone=MERGE[t].filter(x=>tier(x,n)==='n');
+  if(!a.length)return'ไม่ได้ให้ระดับ';
+  return(a.every(x=>x[1]===a[0][1])?a[0][1]:a.map(x=>SITE[x[0]]+' ว่า'+x[1]).join(', '))+(gone.length?' ('+gone.map(x=>SITE[x]).join(' และ ')+' ไม่ได้ระบุ)':'')};
+ tt('BWT','Bentabien + Webtabien + Thetabienrod',mix('BWT')+(GIST[n]?' ความหมาย: '+GIST[n]:''));
+ tt('AK','Autospinn 2024 + KTC',mix('AK'));tt('M','K Motors');tt('Q','TQM',tqm(n)[1]);
+ push(5,'Wongnai','ตัวอักษร + เลขทุกตัว',NL?'n':WSB.has(''+n)?'b':WSG.has(''+n)?'g':'n',NL?need:'รวม '+n+(WSB.has(''+n)?' เป็นผลรวมที่ควรเลี่ยง':WSG.has(''+n)?' เป็นผลรวมที่ดี':' ไม่ได้ระบุ'));
+ const f=D.includes('4'),h=uq(D.filter(c=>'869'.includes(c))),s168=num.includes('168');
+ push(6,'เลขพ้องเสียง','PREP, Sanook',f?(s168||h.length?'m':'b'):s168||h.length?'g':'n',[s168&&'มี 168 “รวยตลอดทาง”',h.length&&'มีเลขดี '+h.join(' '),f&&'มีเลข 4 ซึ่งพ้องเสียงกับคำว่าตาย'].filter(Boolean).join(', ')||'ไม่มีเลข 6 8 9 หรือ 4');
+ // p: which part of the plate the rule reads. 0 letters, 1 number, 2 leading digit + number, 3 whole plate
+ let seen=0;for(const x of o)x.p=x.f===0?(seen++?1:0):x.f===3?2:x.f===5?3:x.f===4?(x.n==='TQM'?2:1):1;
+ return{o,n,u,un};
+}
+const FAM=['วันเกิด','เลขคู่','ผลรวม','ผลรวม','บวกจนเหลือหลักเดียว','ผลรวม','ศาสตร์จีน'];
+const LAB={g:'ดี',m:'กลาง ๆ',b:'เลี่ยง',n:'ไม่ระบุ',s:'ขัดกัน'};
+const cnt=o=>o.reduce((a,c)=>(a[c.v]++,a),{g:0,m:0,b:0,n:0});
+// the 301 numbers the Department of Land Transport releases by auction only
+const AUCTION=(()=>{const m={},put=(n,t)=>m[n]=t;
+ for(let a=1;a<=9;a++){put(''+a,'เลขตัวเดียว');put(''+a+a,'เลขสองตัวเหมือน');put((''+a).repeat(3),'เลขตอง');put((''+a).repeat(4),'เลขสี่ตัวเหมือน');put(a+'000','เลขหลักพัน');
+  if(a<8)put(''+a+(a+1)+(a+2),'เลขเรียง');if(a<7)put(''+a+(a+1)+(a+2)+(a+3),'เลขเรียง');
+  for(let b=0;b<=9;b++)if(b!==a){put(''+a+a+b+b,'เลขคู่');put(''+a+b+b+a,'เลขหาบ');put(''+a+b+a+b,'เลขสลับ')}}
+ return m})();
+// plain digits match anywhere; ? is one digit and * is any run of digits, matched against the whole number
+const pattern=raw=>{const q=raw.replace(/[๐-๙]/g,c=>c.charCodeAt(0)-0xE50).replace(/[xX_？]/g,'?').replace(/＊/g,'*').replace(/[^\d?*]/g,'').replace(/\*+/g,'*');
+ if(!q)return null;if(!/[?*]/.test(q))return s=>s.includes(q);const re=new RegExp('^'+q.replace(/\?/g,'\\d').replace(/\*/g,'\\d*')+'$');return s=>re.test(s)};
+// same checks as the main result, for every number with the current front part
+function search(p,d,must,sum){const r=[],hit=pattern(must||'');for(let i=1;i<1e4;i++){const s=''+i;if(hit&&!hit(s)||sum&&add(s)!==sum)continue;const c=cnt(check({...p,num:s},d).o);r.push({s,...c})}
+ return r.sort((a,b)=>a.b-b.b||b.g-a.g||a.m-b.m||a.s-b.s)}
+/*END*/
+{
+const $=i=>document.getElementById(i);let day='sun',tab=-1,kept=[],lim=60,cur,t;
+const PART=[
+ {n:'ตัวอักษรอย่างเดียว',u:[0,1,0],y:d=>`ดูว่าตัวอักษรถูกกับคนเกิด${d.n}หรือไม่ เปลี่ยนเลขแล้วผลข้อนี้ไม่เปลี่ยน`},
+ {n:'เลขทะเบียนอย่างเดียว',u:[0,0,1],y:()=>'ดูเฉพาะเลขทะเบียน เปลี่ยนเลขหน้าหรือตัวอักษรแล้วผลไม่เปลี่ยน'},
+ {n:'เลขหน้า + เลขทะเบียน',u:[1,0,1],y:()=>'บวกเลขทุกตัวบนป้าย แต่ไม่นับตัวอักษร'},
+ {n:'ทั้งป้าย',u:[1,1,1],y:()=>'แปลงตัวอักษรเป็นตัวเลข แล้วบวกกับเลขทุกตัว เปลี่ยนส่วนไหนผลก็เปลี่ยนได้'}];
+const D=()=>DAYS.find(d=>d.k===day),chips=c=>[['b','เลี่ยง'],['g','ดี'],['m','กลาง ๆ'],['n','ไม่ระบุ']].filter(x=>c[x[0]]).map(x=>`<span class="v ${x[0]}">${x[1]} ${c[x[0]]}</span>`).join('');
+const mini=(p,u)=>`<span class="mp">${[p.lead,p.let,p.num].map((s,i)=>s?`<i class="${u[i]?'on':''}">${s}</i>`:'').join('')}</span>`;
+const put=p=>{$('lead').value=p.lead;$('let').value=p.let;$('num').value=p.num},read=()=>parse($('lead').value+$('let').value+$('num').value);
+try{const s=JSON.parse(localStorage.getItem('plate-checker')||'{}');if(DAYS.some(d=>d.k===s.day))day=s.day;const p=s.plate&&parse(s.plate);if(p)put(p);if(Array.isArray(s.kept))kept=s.kept.map(x=>parse(''+x)).filter(Boolean).map(show)}catch(e){}
+cur=read()||parse('8ขธ590');
+const store=()=>{try{localStorage.setItem('plate-checker',JSON.stringify({day,kept,plate:show(cur)}))}catch(e){}};
+$('days').insertAdjacentHTML('beforeend',DAYS.map(d=>`<button type="button" id="d-${d.k}" data-k="${d.k}">${d.n.replace('วัน','')}</button>`).join(''));
+$('vals').textContent=Object.entries(VAL).map(([k,s])=>k+' = '+[...s].join(' ')).join(', ');
+const SRC=[['Sanook Auto: เลขคู่และข้อห้ามตามวันเกิด','https://www.sanook.com/auto/88719/'],['ไทยรัฐ: เลขห้ามและเลขท้าย','https://www.thairath.co.th/horoscope/belief/2531598'],['ไทยรัฐ 2568: เลขเสริมดวง ค่าตัวอักษร','https://www.thairath.co.th/horoscope/belief/2834140'],['เดลินิวส์: ทักษาและค่าตัวอักษร','https://www.dailynews.co.th/articles/1528899/'],['Autospinn 2020: ผลรวมหลักเดียว','https://www.autospinn.com/2020/04/lucky-car-plate-number-78078'],['Autospinn 2024: ระดับผลรวม','https://www.autospinn.com/2024/07/lucky-thai-plate-numbers-137706'],['Autospinn 2024: เลขคู่','https://www.autospinn.com/2024/05/even-numbers-license-plate-136898'],['Autospinn 2026: ตัวอักษรและผลรวมเลขดี','https://www.autospinn.com/2026/07/license-plate-150878'],['KTC: ระดับผลรวม','https://www.ktc.co.th/article/auto/car/lucky-number-plate-registration'],['KTC: เลขคู่และวิธีคำนวณ','https://www.ktc.co.th/article/knowledge/auspicious-car-plate-numbers-atpb'],['Wongnai: เลขคู่ ผลรวม วันเกิด','https://www.wongnai.com/articles/lucky-car-registration'],['Webtabien: ระดับผลรวม','https://webtabien.com/horoscope'],['Thetabienrod: ระดับผลรวม','http://thetabienrod.com/detail.php?pageid=MTA%3D&content=MQ%3D%3D'],['Bentabien: ระดับและความหมายผลรวม','https://www.bentabien.com/horoscope-thai/'],['K Motors: ผลรวมและเลขคู่','https://www.kmotors.co.th/horoscope/คำนวณเลขทะเบียนรถมงคล/'],['TQM: ผลรวมสองวิธี','https://www.tqm.co.th/articles/หมีรักรถ/เปิดสูตรคำนวณเลขทะเบียนรถ'],['ขนส่งลำปาง: กลุ่มเลขประมูล 301 หมายเลข','https://radiolampang.prd.go.th/th/content/page/index/id/281951'],['PREP: ความหมายเลขจีน','https://prepedu.com/th/blog/chinese-lucky-numbers'],['Sanook Auto: เลข 168','https://www.sanook.com/auto/95844/']];
+$('src').innerHTML=SRC.map(s=>`<li><a href="${s[1]}">${s[0]}</a></li>`).join('');
+const finder=()=>{const d=D(),front=cur.lead+cur.let,kind=$('kind').value,sum=+$('sumf').value.replace(/\D/g,''),lc=check(cur,d).o[0],base=lc.v==='b'?1:0;
+ const all=search(cur,d,$('must').value,sum).filter(x=>kind==='all'||!!AUCTION[x.s]===(kind==='only')),low=all.length?all[0].b:0,r=all.filter(x=>x.b===low),total=18;
+ $('fp').innerHTML=`<span class="mp">${[cur.lead,cur.let].filter(Boolean).map(s=>`<i class="on">${s}</i>`).join('')}<i>????</i></span>`;
+ $('fnote').innerHTML=!cur.let?'ยังไม่ได้ใส่ตัวอักษร ข้อที่ใช้ตัวอักษรจึงเป็น “ไม่ระบุ”':base?`<b class="b">ตัวอักษร ${cur.let} ให้เลี่ยง 1 ข้อเสมอ</b> สำหรับคนเกิด${d.n} ไม่ว่าจะเลือกเลขไหน ต้องเปลี่ยนตัวอักษรเท่านั้น`:`<b class="g">ตัวอักษร ${cur.let} ไม่มีข้อให้เลี่ยง</b> สำหรับคนเกิด${d.n}`;
+ $('fmsg').textContent=!all.length?'ไม่มีเลขตามเงื่อนไขนี้ ลองเปลี่ยนรูปแบบหรือผลรวม':low>base?`ไม่มีเลขตามเงื่อนไขนี้ที่ผ่านทุกข้อ ใกล้ที่สุดคือ ${r.length.toLocaleString()} เลขที่มีข้อให้เลี่ยง ${low} ข้อ${base?' (รวมตัวอักษรแล้ว)':''}`:base?`${r.length.toLocaleString()} เลขที่ไม่มีข้อให้เลี่ยงเพิ่มจากตัวอักษร`:`${r.length.toLocaleString()} เลขที่ไม่มีข้อให้เลี่ยงเลย`;
+ let g=-1;const size={};r.forEach(x=>size[x.g]=(size[x.g]||0)+1);
+ $('res').innerHTML=r.slice(0,lim).map(x=>{const a=AUCTION[x.s],h=x.g!==g?`<h3>ดี ${x.g} จาก ${total} ข้อ <span>${size[x.g].toLocaleString()} เลข</span></h3>`:'';g=x.g;return h+`<button type="button" data-n="${x.s}" class="${a?'au':''}${x.s===cur.num?' now':''}"${a?` title="เลขประมูล: ${a}" aria-label="${x.s} เลขประมูล"`:''}>${x.s}</button>`}).join('');$('more').hidden=r.length<=lim};
+const keptDraw=()=>{$('kept').innerHTML=kept.map((s,i)=>{const p=parse(s);return`<li><button type="button" class="p" data-p="${s}">${s}</button>${chips(cnt(check(p,D()).o))}${AUCTION[+p.num+'']?'<span class="aut">เลขประมูล</span>':''}<button type="button" class="x" data-i="${i}" aria-label="ลบ ${s}">ลบ</button></li>`}).join('')};
+function draw(){
+ const d=D(),p=read(),st=document.documentElement.style;st.setProperty('--day',d.c);st.setProperty('--dayink',d.i);
+ document.querySelectorAll('#days button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===day));
+ $('msg').hidden=!!p;$('msg').textContent=p?'':'ใส่ตัวอักษรไทย 1–3 ตัว และเลขทะเบียน 1–4 ตัว ผลด้านล่างยังเป็นของ '+show(cur);if(p)cur=p;
+ const{o,n}=check(cur,d),c=cnt(o),by=PART.map((_,i)=>o.filter(x=>x.p===i)),bad=PART.map((_,i)=>i).filter(i=>by[i].some(x=>x.v==='b'));
+ if(tab<0)tab=bad.length?bad[0]:1;
+ $('head').textContent=show(cur)+' คนเกิด'+d.n;
+ $('sum').innerHTML=[['g','ดี'],['m','กลาง ๆ'],['b','เลี่ยง'],['n','ไม่ระบุ']].map(x=>`<span class="${x[0]}"><b>${c[x[0]]}</b>${x[1]}</span>`).join('');
+ $('tell').textContent=!bad.length?`เช็ก ${o.length} ข้อ ไม่มีข้อไหนให้เลี่ยง`:`เช็ก ${o.length} ข้อ ข้อที่ให้เลี่ยงมาจาก: ${bad.map(i=>PART[i].n).join(', ')}`+(bad.length===1&&bad[0]===0?' เปลี่ยนเลขแก้ไม่ได้ ต้องเปลี่ยนตัวอักษร':bad.includes(0)?'':' ลองเปลี่ยนเลขทะเบียนได้จากรายการด้านล่าง');
+ const au=AUCTION[+cur.num+''];$('auc').hidden=!au;$('auc').textContent=au?`${cur.num} เป็นเลขประมูล (${au}) ถ้าขอเลขใหม่ต้องประมูลเท่านั้น`:'';
+ $('tabs').innerHTML=PART.map((x,i)=>`<button type="button" role="tab" id="tab-${i}" data-t="${i}" aria-controls="panel" aria-selected="${i===tab}" tabindex="${i===tab?0:-1}">${mini(cur,x.u)}<span>${x.n}</span><span>${chips(cnt(by[i]))}</span></button>`).join('');
+ $('panel').setAttribute('aria-labelledby','tab-'+tab);
+ const row=(a,b,v,x)=>`<div class="ck"><div><b>${a}</b><small>${b}</small></div>${v}<div>${x}</div></div>`,ref='<span class="v n">อ้างอิง</span>',letters=f=>Object.values(LET).join('').split('').filter(c=>!'ฃฅ'.includes(c)&&f(role(d,c))).join(' ');
+ let h=`<p id="why">${PART[tab].y(d)}</p>`,g='';
+ if(tab===2)h+=`<p id="work">${[cur.lead,...cur.num].filter(Boolean).join(' + ')} = ${add(cur.lead+cur.num)}</p>`;
+ if(tab===3&&cur.let)h+=`<p id="work">${[cur.lead,...[...cur.let].map(c=>c+' ('+V[c]+')'),...cur.num].filter(Boolean).join(' + ')} = ${n}</p>`;
+ for(const x of by[tab]){if(tab===1&&FAM[x.f]!==g){if(g==='วันเกิด')h+=lucky();g=FAM[x.f];h+=`<h3>${g}</h3>`}h+=row(x.n,x.f===5?'':x.s,`<span class="v ${x.v}">${LAB[x.v]}</span>`,x.t)}
+ function lucky(){return row('เลขเสริมดวง','ไม่นับเป็นข้อ',ref,['ไทยรัฐ','Wongnai','Autospinn'].map((s,j)=>{const k=[...new Set(cur.num)].filter(x=>d.l[j].includes(x));return s+': '+(k.length?k.join(' '):'ไม่มี')}).join(', '))}
+ if(tab===0)h+=row('อักษรที่ควรเลี่ยง','คนเกิด'+d.n,ref,letters(x=>x==='กาลกิณี'))+row('อักษรที่เสริมดวง','เดช ศรี มูละ',ref,letters(x=>['เดช','ศรี','มูละ'].includes(x)));
+ $('panel').innerHTML=h;
+ keptDraw();store();clearTimeout(t);t=setTimeout(finder,120);
+}
+const pick=i=>{tab=(i+4)%4;draw();$('tab-'+tab).focus({preventScroll:true})},go=()=>$('result').scrollIntoView();
+for(const i of['lead','let','num'])$(i).addEventListener('input',e=>{const v=e.target.value,p=/[ก-ฮ]/.test(v)&&/[\d๐-๙]/.test(v)&&parse(v);if(p)put(p);
+ else{const clean=v.replace(/[๐-๙]/g,c=>c.charCodeAt(0)-0xE50).replace(i==='let'?/[^ก-ฮ]/g:/\D/g,'').slice(0,{lead:1,let:3,num:4}[i]);if(clean!==v)e.target.value=clean}
+ lim=60;draw()});
+$('days').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){day=k;lim=60;draw()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.t)});
+$('tabs').addEventListener('keydown',e=>{const m={ArrowRight:tab+1,ArrowLeft:tab-1,Home:0,End:3}[e.key];if(m!==undefined){e.preventDefault();pick(m)}});
+['must','sumf','kind'].forEach(i=>$(i).addEventListener('input',()=>{lim=60;finder()}));
+$('more').addEventListener('click',()=>{lim+=120;finder()});
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(b){put({...cur,num:b.dataset.n});draw();go()}});
+$('save').addEventListener('click',()=>{const s=show(cur);if(!kept.includes(s))kept.push(s);keptDraw();store()});
+$('kept').addEventListener('click',e=>{const x=e.target.dataset;if(x.i){kept.splice(+x.i,1);keptDraw();store()}else if(x.p){put(parse(x.p));draw();go()}});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({day,part:tab,kept,plate:show(cur),must:$('must').value,sum:$('sumf').value,kind:$('kind').value}));
+const start=s=>{const p=s&&s.plate&&parse(s.plate);if(p){day=s.day||day;tab=s.part??-1;kept=s.kept||kept;put(p);$('must').value=s.must||'';$('sumf').value=s.sum||'';$('kind').value=s.kind||'all'}draw();finder()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
